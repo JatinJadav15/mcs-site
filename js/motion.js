@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!window.gsap || !window.ScrollTrigger || reduce) { window.MCS_motion = { init: function () {} }; return; }
+  if (!window.gsap || !window.ScrollTrigger || reduce) { window.MCS_motion = { init: function () { } }; return; }
 
   gsap.registerPlugin(ScrollTrigger);
   var $ = function (s, el) { return (el || document).querySelector(s); };
@@ -73,7 +73,7 @@
     var words = split($(".hero__title"));
     gsap.set(words, { yPercent: 118 });
     gsap.timeline({ delay: 0.15 })
-      .from(".nav__inner > *", { y: -24, opacity: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" }, 0)
+      .from(".nav__inner > *", { y: -24, opacity: 0, duration: 0.7, stagger: 0.08, ease: "power3.out", clearProps: "transform,opacity" }, 0)
       .to(words, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.1 }, 0.1)
       .from(".hero__kicker, .hero__intro, .hero__actions", { y: 26, opacity: 0, duration: 0.8, stagger: 0.12, ease: "power3.out", clearProps: "transform,opacity" }, 0.7);
     $$(".callout__value").forEach(function (el) { countUp(el, 2.0, false); });
