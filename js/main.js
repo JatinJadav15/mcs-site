@@ -140,7 +140,9 @@
         '<button class="svc__btn" aria-expanded="' + (i === 0) + '" aria-controls="svc-p' + i + '" id="svc-b' + i + '">' +
         '<span class="svc__title">' + esc(s.title) + '</span><span class="svc__summary">' + esc(s.summary) + '</span><span class="svc__icon" aria-hidden="true"></span></button>' +
         '<div class="svc__panel" id="svc-p' + i + '" role="region" aria-labelledby="svc-b' + i + '"><div><ul>' +
-        (s.details || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div></li>";
+        (s.details || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+        (s.covers && s.covers.length ? '<p class="svc__more"><button type="button" class="btn btn--ink btn--sm" data-open-service="' + i + '">See full details</button></p>' : "") +
+        "</div></div></li>";
     }).join("");
   }
 
@@ -174,6 +176,29 @@
       '<dl class="pd__facts"><div><dt>Floors</dt><dd>' + esc(p.storeys) + '</dd></div><div><dt>' + esc(unitsLabel[0].toUpperCase() + unitsLabel.slice(1)) + "</dt><dd>" + esc(p.units) + "</dd></div></dl>" +
       "<p>" + esc(p.scope) + "</p>" +
       (img ? '<img class="pd__img" loading="lazy" alt="' + esc(p.name) + '" src="' + esc(img) + '">' : "");
+  }
+
+
+  /* ---------- service detail drawer ---------- */
+  var dlg = $("#svcDialog"), lastOpener = null;
+  function openService(i, opener) {
+    var sv = C.services[i]; if (!sv || !dlg || typeof dlg.showModal !== "function") return;
+    lastOpener = opener || null;
+    $("#drTitle").textContent = sv.title; $("#drSummary").textContent = sv.summary;
+    $("#drFigs").innerHTML = (sv.figures || []).map(function (f) { return '<li><b>' + esc(f.value) + "</b><span>" + esc(f.label) + "</span></li>"; }).join("");
+    $("#drFigs").hidden = !(sv.figures && sv.figures.length);
+    $("#drCovers").innerHTML = (sv.covers || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
+    $("#drWhy").innerHTML = (sv.why || []).map(function (w) { return "<li><b>" + esc(w.title) + "</b><span>" + esc(w.text) + "</span></li>"; }).join("");
+    $("#drQuote").setAttribute("data-service", sv.title); $("#drQuote").textContent = "Request a quote";
+    var tel = $("#drCall"); tel.href = "tel:" + C.contact.phone.replace(/[^+\d]/g, ""); tel.textContent = "Call " + C.contact.phone;
+    $(".drawer__scroll", dlg).scrollTop = 0;
+    dlg.classList.remove("is-closing"); dlg.showModal(); root.classList.add("dialog-open");
+  }
+  function closeService() {
+    if (!dlg.open) return;
+    if (reduceMotion) { dlg.close(); return; }
+    dlg.classList.add("is-closing");
+    setTimeout(function () { dlg.close(); dlg.classList.remove("is-closing"); }, 260);
   }
 
   /* ---------- engineer, clients ---------- */
@@ -332,6 +357,21 @@
 
   /* ---------- events ---------- */
   function bindEvents() {
+    // service details drawer
+    $("#servicesList").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-open-service]"); if (b) openService(+b.getAttribute("data-open-service"), b);
+    });
+    if (dlg) {
+      $("#drClose").addEventListener("click", closeService);
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) closeService(); });   // click on the dimmed backdrop
+      dlg.addEventListener("cancel", function (e) { e.preventDefault(); closeService(); });     // Esc key
+      dlg.addEventListener("close", function () { root.classList.remove("dialog-open"); if (lastOpener) lastOpener.focus({ preventScroll: true }); });
+      $("#drQuote").addEventListener("click", function (e) {
+        var t = e.currentTarget.getAttribute("data-service"), r = $('input[name="service"][value="' + t.replace(/"/g, '\\"') + '"]', form);
+        if (r) { r.checked = true; setError("service", ""); }
+        dlg.close(); root.classList.remove("dialog-open");
+      });
+    }
     // services accordion
     $("#servicesList").addEventListener("click", function (e) {
       var b = e.target.closest(".svc__btn"); if (!b) return;
@@ -363,7 +403,7 @@
       var val = b.getAttribute("data-copy");
       function ok() { toast("Copied " + val); }
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(val).then(ok, ok);
-      else { var ta = document.createElement("textarea"); ta.value = val; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (x) {} ta.remove(); ok(); }
+      else { var ta = document.createElement("textarea"); ta.value = val; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (x) { } ta.remove(); ok(); }
     });
     // form
     form.addEventListener("click", function (e) {
