@@ -1870,8 +1870,17 @@ p {
     --f-body: 1rem;
   }
 
+  .nav__inner {
+    gap: 12px;
+  }
+
   .brand__text {
-    display: none;
+    font-size: .78rem;
+    max-width: 10em;
+  }
+
+  .brand__text strong {
+    font-size: 1.02rem;
   }
 
   .callout {
