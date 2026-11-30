@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Staff area | Muscat Commercial Services</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- Login -->
+  <main class="login" id="loginView">
+    <form class="card login__card" id="loginForm">
+      <h1>Staff area</h1>
+      <p class="muted" id="loginHint">Sign in to edit the website and view quote requests.</p>
+      <label>Email<input type="email" name="email" autocomplete="username" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <p class="error" id="loginError" role="alert"></p>
+      <button class="btn btn--primary" type="submit">Sign in</button>
+      <a class="muted small" href="../">Back to website</a>
+    </form>
+  </main>
+
+  <!-- App -->
+  <div class="app" id="appView" hidden>
+    <aside class="side">
+      <div class="side__brand">MCS staff</div>
+      <nav class="side__nav" id="sideNav" aria-label="Sections"></nav>
+      <div class="side__foot">
+        <a href="../" target="_blank" rel="noopener">View website</a>
+        <button class="linkbtn" id="logout">Sign out</button>
+      </div>
+    </aside>
+
+    <section class="main">
+      <header class="main__head">
+        <div>
+          <h1 id="viewTitle"></h1>
+          <p class="muted" id="viewHint"></p>
+        </div>
+        <div class="main__actions" id="viewActions"></div>
+      </header>
+      <div id="viewBody"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../js/vendor/supabase.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/content.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
